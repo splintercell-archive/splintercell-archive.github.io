@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Splinter Cell Archive — effects.css
+   Scanlines, film noise, vignette, glitch, reveal-on-scroll, night-vision mode.
+   Everything here can be disabled with html.fx-off (Settings → Visual effects)
+   and is reduced with html.reduce-motion.
+   ========================================================================== */
+
+/* ---------- Ambient FX layer ---------- */
+.fx-layer { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.fx-scan {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 2px, rgba(0, 0, 0, .16) 3px);
+  opacity: .55;
+}
+.fx-noise {
+  position: absolute; inset: -50%; width: 200%; height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .045;
+  animation: noise-shift 1.2s steps(6) infinite;
+}
+@keyframes noise-shift {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(4%, -7%); }
+  60% { transform: translate(-3%, 6%); } 80% { transform: translate(7%, 2%); } 100% { transform: translate(0, 0); }
+}
+.fx-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .38) 100%); opacity: .8; }
+.fx-hud { display: none; }
+
+/* ---------- Glitch (subtle, on headings marked .glitch) ---------- */
+.glitch { position: relative; display: inline-block; }
+h1.glitch, h2.glitch { display: block; width: fit-content; max-width: 100%; }
+.glitch::before, .glitch::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0;
+}
+.glitch.is-glitching::before { opacity: .85; color: rgba(var(--accent-rgb), .9); animation: glitch-a .5s steps(2, end) both; }
+.glitch.is-glitching::after { opacity: .7; color: rgba(255, 60, 90, .75); animation: glitch-b .5s steps(2, end) both; }
+@keyframes glitch-a {
+  0% { clip-path: inset(10% 0 70% 0); transform: translate(-3px, 0); }
+  25% { clip-path: inset(55% 0 20% 0); transform: translate(3px, 0); }
+  50% { clip-path: inset(30% 0 50% 0); transform: translate(-2px, 0); }
+  75% { clip-path: inset(80% 0 5% 0); transform: translate(2px, 0); }
+  100% { clip-path: inset(0 0 100% 0); transform: none; opacity: 0; }
+}
+@keyframes glitch-b {
+  0% { clip-path: inset(65% 0 15% 0); transform: translate(3px, 0); }
+  25% { clip-path: inset(5% 0 80% 0); transform: translate(-3px, 0); }
+  50% { clip-path: inset(40% 0 35% 0); transform: translate(2px, 0); }
+  75% { clip-path: inset(15% 0 70% 0); transform: translate(-2px, 0); }
+  100% { clip-path: inset(0 0 100% 0); transform: none; opacity: 0; }
+}
+
+/* ---------- Goggle blink ---------- */
+@keyframes goggle-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes goggle-breathe { 0%, 100% { opacity: .85; filter: drop-shadow(0 0 6px rgba(var(--nv-rgb), .7)); } 50% { opacity: 1; filter: drop-shadow(0 0 14px rgba(var(--nv-rgb), 1)); } }
+
+/* ---------- Reveal on scroll ---------- */
+html.js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: var(--d, 0s); }
+html.js .reveal.is-in { opacity: 1; transform: none; }
+html.js .reveal-line { position: relative; }
+html.js .reveal-line::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; transition: transform 1.2s var(--ease) .2s; opacity: .6;
+}
+html.js .reveal-line.is-in::after { transform: scaleX(1); }
+
+/* Scan sweep used on heroes */
+.scan-sweep { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.scan-sweep::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -20%; height: 18%;
+  background: linear-gradient(180deg, transparent, rgba(var(--accent-rgb), .07) 70%, rgba(var(--accent-rgb), .25) 98%, transparent);
+  animation: sweep 7s var(--ease) 1s infinite;
+}
+@keyframes sweep { 0% { transform: translateY(0); opacity: 0; } 8% { opacity: 1; } 55% { opacity: 1; } 70%, 100% { transform: translateY(700%); opacity: 0; } }
+
+/* ---------- Night-vision mode ---------- */
+html.nvg .site-header,
+html.nvg main,
+html.nvg .site-footer,
+html.nvg .mobile-menu,
+html.nvg .dialog__box,
+html.nvg .lightbox,
+html.nvg .to-top,
+html.nvg .toasts {
+  filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(2.4) brightness(1.08) contrast(1.06);
+}
+html.nvg .fx-scan { opacity: 1; background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) 2px, rgba(0, 20, 0, .26) 3px); }
+html.nvg .fx-noise { opacity: .1; }
+html.nvg .fx-vignette { opacity: 1; background: radial-gradient(ellipse at center, rgba(40, 255, 80, .04) 0%, transparent 50%, rgba(0, 12, 0, .75) 100%); }
+html.nvg .fx-hud {
+  display: block; position: absolute; left: 16px; bottom: 14px;
+  font-family: var(--ff-label); font-weight: 500; font-size: 15px; color: rgba(var(--nv-rgb), .75);
+  text-shadow: 0 0 6px rgba(var(--nv-rgb), .8);
+}
+html.nvg .fx-hud::before { content: "● "; animation: goggle-blink 1.6s steps(2, end) infinite; }
+
+/* ---------- Effects off ---------- */
+html.fx-off .fx-scan, html.fx-off .fx-noise, html.fx-off .scan-sweep { display: none; }
+html.fx-off .fx-vignette { opacity: .5; }
+html.fx-off.nvg .fx-scan { display: block; opacity: .5; }
+html.fx-off .glitch::before, html.fx-off .glitch::after { display: none; }
+
+/* ---------- Reduced motion ---------- */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important;
+}
+html.reduce-motion .fx-noise { animation: none; }
+html.reduce-motion .reveal { opacity: 1 !important; transform: none !important; }
+html.reduce-motion .scan-sweep { display: none; }
+
+@media print {
+  .fx-layer, .site-header, .tocbar, .to-top, .page-veil, .mobile-menu { display: none !important; }
+  body { background: #fff; color: #000; }
+}

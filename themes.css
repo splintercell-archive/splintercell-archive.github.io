@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Splinter Cell Archive — themes.css
+   Each game page gets its own accent and hero decoration while sharing
+   the same layout system. Theme is set on <html data-theme="...">.
+   ========================================================================== */
+
+/* 2002 — Splinter Cell: classic night-vision green, OPSAT/light meter */
+html[data-theme="sc1"] { --accent: #79ff86; --accent-rgb: 121, 255, 134; --accent-ink: #04140a; --hero-tint: rgba(16, 70, 36, .32); --hero-pos: center 40%; }
+
+/* 2004 — Pandora Tomorrow: amber jungle heat */
+html[data-theme="pt"] { --accent: #ffb547; --accent-rgb: 255, 181, 71; --accent-ink: #1c1203; --hero-tint: rgba(110, 66, 8, .28); --hero-pos: center 30%; }
+
+/* 2005 — Chaos Theory: teal-green, rain, three goggles */
+html[data-theme="ct"] { --accent: #4dffb8; --accent-rgb: 77, 255, 184; --accent-ink: #03150f; --hero-tint: rgba(8, 70, 54, .25); --hero-pos: 70% 30%; }
+
+/* 2006 — Essentials: bronze memories, sepia film */
+html[data-theme="ess"] { --accent: #d6a86e; --accent-rgb: 214, 168, 110; --accent-ink: #1b1208; --hero-tint: rgba(96, 64, 26, .5); --hero-pos: center 30%; }
+
+/* 2006 — Double Agent: red (JBA) vs blue (NSA) */
+html[data-theme="da"] { --accent: #ff5a4f; --accent-rgb: 255, 90, 79; --accent-ink: #1d0503; --accent-alt: #5cb8ff; --accent-alt-rgb: 92, 184, 255; --hero-tint: rgba(90, 20, 16, .22); --hero-pos: 62% 30%; }
+
+/* 2010 — Conviction: stark white projections, red markers */
+html[data-theme="conv"] { --accent: #f1f0ea; --accent-rgb: 241, 240, 234; --accent-ink: #0b0b0b; --accent-alt: #ff3b3b; --accent-alt-rgb: 255, 59, 59; --hero-tint: rgba(0, 0, 0, 0); --hero-pos: center 35%; }
+
+/* 2013 — Blacklist: Fourth Echelon teal, SMI hex grid */
+html[data-theme="bl"] { --accent: #34d1c4; --accent-rgb: 52, 209, 196; --accent-ink: #031513; --hero-tint: rgba(8, 64, 70, .3); --hero-pos: 60% 30%; }
+
+/* Remake — neon green + cold blue blueprint */
+html[data-theme="remake"] { --accent: #7dff8f; --accent-rgb: 125, 255, 143; --accent-ink: #04140a; --accent-alt: #6fc3ff; --accent-alt-rgb: 111, 195, 255; --hero-tint: rgba(10, 40, 78, .3); --hero-pos: center 45%; }
+
+/* Handheld / mobile / cancelled */
+html[data-theme="other"] { --accent: #9be7c4; --accent-rgb: 155, 231, 196; --accent-ink: #06140e; }
+
+/* Encyclopedia */
+html[data-theme="ency"] { --accent: #8fe8a6; --accent-rgb: 143, 232, 166; --accent-ink: #05130a; }
+
+/* ---------- Hero decorations ---------- */
+.deco { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+
+/* SC1: light meter (HUD homage) */
+.deco-light { inset: auto 0 0 auto; width: 120px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 72px; }
+.lightmeter { width: 14px; height: 220px; border: 1px solid rgba(var(--accent-rgb), .5); padding: 3px; display: flex; flex-direction: column-reverse; gap: 3px; }
+.lightmeter i { flex: 1; background: rgba(var(--accent-rgb), .1); }
+.lightmeter i.on { background: rgba(var(--accent-rgb), .85); box-shadow: 0 0 8px rgba(var(--accent-rgb), .7); }
+html.js .lightmeter i.on { animation: lm-flicker 6s ease-in-out infinite; animation-delay: calc(var(--i) * .12s); }
+@keyframes lm-flicker { 0%, 100% { opacity: 1; } 45% { opacity: 1; } 50% { opacity: .2; } 70% { opacity: .2; } 75% { opacity: 1; } }
+@media (max-width: 900px) { .deco-light { display: none; } }
+
+/* PT: warm volumetric beams */
+.deco-sun::before {
+  content: ""; position: absolute; inset: -20% -10% auto auto; width: 70%; height: 140%;
+  background: conic-gradient(from 200deg at 85% 0%, transparent 0deg, rgba(255, 170, 60, .12) 12deg, transparent 22deg, rgba(255, 170, 60, .08) 34deg, transparent 46deg);
+  filter: blur(6px);
+}
+
+/* CT: rain */
+.deco-rain {
+  background-image:
+    repeating-linear-gradient(105deg, transparent 0 18px, rgba(190, 255, 230, .07) 18px 19px, transparent 19px 41px),
+    repeating-linear-gradient(105deg, transparent 0 29px, rgba(190, 255, 230, .05) 29px 30px, transparent 30px 67px);
+  background-size: 200px 400px, 300px 600px;
+  animation: rain 0.9s linear infinite;
+  opacity: .9;
+}
+@keyframes rain { from { background-position: 0 0, 0 0; } to { background-position: -110px 400px, -165px 600px; } }
+
+/* Essentials: sepia memory film */
+html[data-theme="ess"] .phero__media img { filter: sepia(.65) saturate(.8) contrast(1.08) blur(1.2px); transform: scale(1.04); }
+.deco-film::before {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 140px, rgba(255, 230, 190, .04) 140px 141px, transparent 141px 380px);
+  animation: film-jitter .18s steps(2) infinite;
+}
+.deco-film::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 40% 40%, transparent 40%, rgba(30, 18, 6, .65) 100%); animation: film-flicker 3s steps(8) infinite; }
+@keyframes film-jitter { 0% { transform: translateX(0); } 100% { transform: translateX(3px); } }
+@keyframes film-flicker { 0%, 100% { opacity: .9; } 30% { opacity: .75; } 60% { opacity: 1; } }
+
+/* DA: split loyalty */
+.deco-split::before, .deco-split::after { content: ""; position: absolute; top: 0; bottom: 0; width: 50%; mix-blend-mode: soft-light; }
+.deco-split::before { left: 0; background: linear-gradient(90deg, rgba(var(--accent-alt-rgb), .55), transparent); }
+.deco-split::after { right: 0; background: linear-gradient(270deg, rgba(var(--accent-rgb), .6), transparent); }
+.trust {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; max-width: 420px;
+  font-family: var(--ff-label); font-weight: 500; font-size: 15px;
+}
+.trust__nsa { color: var(--accent-alt); }
+.trust__jba { color: var(--accent); }
+.trust__bar { position: relative; height: 8px; background: linear-gradient(90deg, var(--accent-alt), #2b3036 50%, var(--accent)); }
+.trust__bar::after {
+  content: ""; position: absolute; top: -5px; width: 2px; height: 18px; background: #fff; box-shadow: 0 0 8px #fff;
+  left: 50%; animation: trust-swing 6s ease-in-out infinite;
+}
+@keyframes trust-swing { 0%, 100% { left: 32%; } 50% { left: 68%; } }
+
+/* Conviction: monochrome + projected text */
+html[data-theme="conv"] .phero__media img { filter: grayscale(.9) contrast(1.15) brightness(.85); }
+.deco-proj { display: flex; align-items: center; justify-content: flex-end; padding-right: 4vw; }
+.deco-proj span {
+  font-family: var(--ff-display); font-weight: 700; font-size: clamp(60px, 12vw, 190px); line-height: .85; text-transform: uppercase;
+  color: rgba(255, 255, 255, .09); letter-spacing: .02em;
+  transform: perspective(700px) rotateY(-24deg) skewY(-3deg);
+  text-shadow: 0 0 30px rgba(255, 255, 255, .08);
+  mix-blend-mode: overlay;
+}
+html[data-theme="conv"] .proj {
+  font-family: var(--ff-display); font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: #fff;
+  text-shadow: 0 0 24px rgba(255, 255, 255, .25);
+}
+.mark-arrow { color: var(--accent-alt); }
+
+/* Blacklist: SMI hex grid */
+.deco-hex {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 97V64' fill='none' stroke='%2334d1c4' stroke-opacity='.16' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 56px 97px;
+  -webkit-mask-image: radial-gradient(ellipse at 75% 45%, #000 0%, transparent 65%);
+  mask-image: radial-gradient(ellipse at 75% 45%, #000 0%, transparent 65%);
+}
+
+/* Remake: blueprint */
+.deco-blueprint {
+  background-image:
+    linear-gradient(rgba(var(--accent-alt-rgb), .09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--accent-alt-rgb), .09) 1px, transparent 1px),
+    linear-gradient(rgba(var(--accent-alt-rgb), .04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--accent-alt-rgb), .04) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 50%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 50%, transparent 100%);
+}
+
+html.fx-off .deco-rain, html.fx-off .deco-film::before { animation: none; }
+html.reduce-motion .deco-rain { animation: none; }
